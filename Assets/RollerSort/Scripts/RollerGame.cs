@@ -22,7 +22,7 @@ public sealed partial class RollerGame : MonoBehaviour {
  RectTransform actors;
  void IsolateCanvas(RectTransform layer,bool interactive=false){layer.gameObject.AddComponent<Canvas>();if(interactive)layer.gameObject.AddComponent<GraphicRaycaster>();} 
  class Box { public int color,row,col; public bool removed,emerging; public RectTransform view; }
- class Ball { public bool magnetic; public int color,stage,seat; public float age,phase,transferPhaseStart,radius=6.4f; public Vector2 start,position,previous,velocity,seatStart,controlA,controlB,transferEnd,bounce; public RectTransform view; public MarbleVisual visual; public Tray tray; }
+ class Ball { public bool magnetic; public int color,stage,seat; public float age,phase,transferPhaseStart,radius=6.4f,spin=UnityEngine.Random.Range(-35f,35f),renderX=float.NaN; public Vector2 start,position,previous,velocity,seatStart,controlA,controlB,transferEnd,bounce; public RectTransform view; public MarbleVisual visual; public Tray tray; }
  class Tray { public int color,count,landed; public bool completing; public RectTransform top; public Queue<int> next=new(); public RectTransform view; public readonly List<RectTransform> dots=new(); public readonly List<Image> covers=new(); public Image receiver; public CanvasGroup group; }
  void Start(){
   var cameraObject=new GameObject("Game Camera",typeof(Camera),typeof(AudioListener));var camera=cameraObject.GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color32(99,130,184,255);camera.orthographic=true;
@@ -159,6 +159,14 @@ public sealed partial class RollerGame : MonoBehaviour {
   else {r=Panel(actors,"Marble actor",Vector2.zero,Vector2.one*27,Color.clear);Picture(r,"contact-shadow",new Vector2(2,23),new Vector2(25,10));Picture(r,"marble-yellow-v2",new Vector2(0,13.5f),Vector2.one*27);}
   if(!marbleVisuals.TryGetValue(r,out var visual)){visual=new MarbleVisual{shadow=(RectTransform)r.GetChild(0),body=(RectTransform)r.GetChild(1)};visual.image=visual.body.GetComponent<Image>();visual.shadowImage=visual.shadow.GetComponent<Image>();marbleVisuals[r]=visual;}visual.image.sprite=Art("marble-"+ColorName(color)+"-v2");r.localScale=Vector3.one;r.localRotation=Quaternion.identity;r.SetAsLastSibling();return r;
  }
+ // Eggs tumble with the distance they roll in the funnel, sway in their belt pocket and stand upright in the carton.
+ void EggPose(Ball b,Vector2 render){
+  float dx=float.IsNaN(b.renderX)?0:render.x-b.renderX;b.renderX=render.x;
+  if(b.stage==0)b.spin-=dx/Mathf.Max(b.radius,1)*Mathf.Rad2Deg*.8f;
+  else{float target=b.stage==2?0:Mathf.Sin(clock*7f+b.phase*40f)*7f;b.spin=Mathf.LerpAngle(b.spin,target,1-Mathf.Exp(-Time.deltaTime*(b.stage==2?16f:9f)));}
+  float wobble=b.stage==0?Mathf.Sin(b.spin*Mathf.Deg2Rad*2f)*6f:0;
+  b.visual.body.localRotation=Quaternion.Euler(0,0,b.spin+wobble);
+ }
  void ReturnMarble(RectTransform r){r.gameObject.SetActive(false);marblePool.Push(r);}
  IEnumerator LiftLid(RectTransform lid){
   Vector2 origin=lid.anchoredPosition;var image=lid.GetComponent<Image>();
@@ -209,7 +217,7 @@ public sealed partial class RollerGame : MonoBehaviour {
   // Pockets follow the stadium and turn with it, staying perpendicular to the track.
   for(int i=0;i<beltSockets.Count;i++){var r=beltSockets[i];float phase=(clock-1f/120f+physicsAccumulator)*ConveyorTurnsPerSecond+(float)i/BeltTrack.SlotCount;Vector2 p=BeltPoint(phase),ahead=BeltPoint(phase+.002f)-p;r.anchoredPosition=new Vector2(p.x,-p.y);r.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(-ahead.y,ahead.x)*Mathf.Rad2Deg);}
   float alpha=physicsAccumulator*120;
-  foreach(var b in balls){if(b.age<0){if(b.view.gameObject.activeSelf)b.view.gameObject.SetActive(false);continue;}if(!b.view.gameObject.activeSelf)b.view.gameObject.SetActive(true);Vector2 render=Vector2.Lerp(b.previous,b.position,alpha);b.view.anchoredPosition=new Vector2(render.x,-render.y);b.view.localScale=Vector3.one*(b.stage==2?Mathf.Lerp(1,.78f,Mathf.Clamp01(b.age/.22f)):b.stage==0?b.radius/MarbleRadius:1);float altitude=b.stage==0?Mathf.Clamp01((737-b.position.y)/140):0;var visual=b.visual;visual.shadow.localScale=Vector3.one*Mathf.Lerp(1,.65f,altitude);visual.shadowImage.color=new Color(1,1,1,Mathf.Lerp(.65f,.22f,altitude));float stretch=b.stage==0?Mathf.Min(.08f,Mathf.Abs(b.velocity.y)/5000):0;visual.body.localScale=new Vector3(1-stretch,1+stretch,1);}
+  foreach(var b in balls){if(b.age<0){if(b.view.gameObject.activeSelf)b.view.gameObject.SetActive(false);continue;}if(!b.view.gameObject.activeSelf)b.view.gameObject.SetActive(true);Vector2 render=Vector2.Lerp(b.previous,b.position,alpha);b.view.anchoredPosition=new Vector2(render.x,-render.y);b.view.localScale=Vector3.one*(b.stage==2?Mathf.Lerp(1,.78f,Mathf.Clamp01(b.age/.22f)):b.stage==0?b.radius/MarbleRadius:1);float altitude=b.stage==0?Mathf.Clamp01((737-b.position.y)/140):0;var visual=b.visual;visual.shadow.localScale=Vector3.one*Mathf.Lerp(1,.65f,altitude);visual.shadowImage.color=new Color(1,1,1,Mathf.Lerp(.65f,.22f,altitude));float stretch=b.stage==0?Mathf.Min(.08f,Mathf.Abs(b.velocity.y)/5000):0;visual.body.localScale=new Vector3(1-stretch,1+stretch,1);EggPose(b,render);}
 
   CheckBlockedBelt(Time.deltaTime);
   if(!won&&boxes.Count>0&&boxes.TrueForAll(b=>b.removed)&&portals.TrueForAll(p=>p.next.Count==0&&!p.emitting)&&balls.Count==0&&trays.TrueForAll(t=>t.color<0)){won=true;StartCoroutine(Victory());}
