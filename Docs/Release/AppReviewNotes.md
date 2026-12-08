@@ -6,21 +6,21 @@ screen recording, then resubmit.
 
 ---
 
-Screen recording: attached in App Review Information.
-Recorded on iPhone 14 Pro Max, iOS 27.0.1, build 1.0 (8). The recording starts by launching the app
-from the Home Screen and shows the full player flow: splash, level map, editing the local player
-profile, the booster shop, playing a level with boosters, and Settings.
+Build 1.0 (9). Changes since the previous submission: the marbles are now eggs with their own
+rolling motion (they tumble, wobble and sway on the belt and stand upright when placed) and the
+trays are now egg cartons. The level that could fail to end after using the Clean Up booster on a
+full belt has been fixed.
 
 1. Purpose and audience
 Roller Sort is a casual colour-sorting puzzle game for players of all ages (rated 4+). The player
-taps boxes on a board; each box releases nine marbles that roll down a funnel onto a conveyor
-belt, and marbles drop into the tray of their colour. The goal is to fill every tray without
+taps boxes on a board; each box releases nine eggs that roll down a funnel onto a conveyor
+belt, and eggs drop into the egg carton of their colour. The goal is to fill every carton without
 letting the belt fill up. It offers short, relaxing sessions that still reward planning the order
 in which boxes are opened.
 
 2. Setting up and accessing the main features
 No setup, account, login or sample files are needed. Launch the app and tap Play on the level map.
-Tap any box on the bottom row to release its marbles; boxes further back open once the path to
+Tap any box on the bottom row to release its eggs; boxes further back open once the path to
 them is clear. Completing a level awards coins. Boosters (Magnet, Shuffle, Clean Up) unlock at
 levels 6, 8 and 11 and can be bought in the shop with coins earned in the game only. Settings
 (gear icon) contains sound, haptics, language (English/Turkish), Help and the Privacy Policy link.
@@ -45,4 +45,5 @@ English or Turkish, which follows the device language and can be changed in Sett
 
 6. Regulated industry / third-party material
 Not applicable. The app does not operate in a regulated industry. All artwork, sounds and code
-are original and owned by the developer.
+are original and owned by the developer. The game was designed and built in-house by Smartlogy
+with Unity; it is not made from a commercial template or an app generation service.
