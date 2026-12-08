@@ -29,6 +29,8 @@ namespace RollerSort.Editor {
    int onBelt=0;foreach(var b in moving)if((int)Field(b,"stage")==1)onBelt++;
    if(onBelt!=BeltTrack.SlotCount)throw new Exception("Feed did not fill the belt: "+onBelt+"/"+BeltTrack.SlotCount+" expanded="+expanded);
    if(!(bool)typeof(RollerGame).GetMethod("BeltCannotProgress",F).Invoke(game,null))throw new Exception("Full unmatched belt not detected as stuck, expanded="+expanded);
+   foreach(var b in moving)Field(b,"magnetic",true);  // Clean Up flags every sphere, matched or not
+   if(!(bool)typeof(RollerGame).GetMethod("BeltCannotProgress",F).Invoke(game,null))throw new Exception("Full belt after Clean Up not detected as stuck, expanded="+expanded);
    Debug.Log("ROLLER_FULL_BELT_OK: "+onBelt+" spheres fed, jam detected, expanded="+expanded);
   }
   // Regression: two spheres resting on opposite throat noses under a heavy pile form an arch.

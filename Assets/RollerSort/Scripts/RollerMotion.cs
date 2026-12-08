@@ -12,7 +12,9 @@ namespace RollerSort {
    int circulating=0;
    foreach(var tray in trays)if(tray.completing)return false;
    foreach(var ball in balls){
-    if(ball.magnetic||ball.stage==2)return false;
+    // A magnetic sphere only matters while a tray can still pull it, which the colour test below covers;
+    // Clean Up leaves unmatched spheres magnetic for good, so the flag alone must not hold the level open.
+    if(ball.stage==2)return false;
     if(ball.stage!=1&&ball.stage!=3)continue;
     circulating++;
     foreach(var tray in trays)if(tray.color==ball.color&&tray.count<3)return false;
